@@ -1,0 +1,19 @@
+{
+  "name": "node-product-mysql",
+  "version": "1.0.0",
+  "description": "API REST de gestion de produits avec Node.js, Express et MySQL (mysql2, pool de connexions)",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-validator": "^7.3.2",
+    "mysql2": "^3.24.6"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
