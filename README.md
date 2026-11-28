@@ -30,6 +30,7 @@ cp .env.example .env
 ```bash
 npm start        # node src/app.js
 npm run dev      # nodemon, redémarre à chaque modification
+npm test         # tests automatisés (MySQL doit être démarré)
 ```
 
 Le fichier `.env` n'est pas versionné (voir `.gitignore`) ; `.env.example` sert de modèle.
@@ -40,8 +41,10 @@ Le fichier `.env` n'est pas versionné (voir `.gitignore`) ; `.env.example` sert
 sql/
 ├── create_database.sql      base, utilisateur, tables categories et products
 └── seed_data.sql            données d'exemple
+tests/
+└── api.test.js              tests des endpoints (node:test + supertest)
 src/
-├── app.js                   point d'entrée
+├── app.js                   application Express, exportée pour les tests
 ├── config/db.js             pool de connexions mysql2
 ├── repositories/            requêtes SQL paramétrées
 ├── services/                logique métier et transaction
@@ -115,6 +118,24 @@ La réponse indique si la catégorie a été créée (`"categoryCreated": true`)
 
 ## Tests
 
+### Tests automatisés
+
+```bash
+npm test
+```
+
+18 tests avec `node:test` et `supertest`, sur la vraie base `lab_product` :
+
+- catégories : création (201), doublon (409), nom trop court (400), lecture et 404 ;
+- produits : création avec et sans catégorie, données invalides et catégorie inexistante (400), lecture (200, 404, 400), modification ;
+- recherche : filtre par catégorie, par prix avec tri décroissant et `limit`, tri non autorisé (400) ;
+- transaction : création puis réutilisation de la catégorie ;
+- suppression : la catégorie supprimée détache ses produits, suppression d'un produit puis 404, route inconnue (404).
+
+Les tests créent leurs propres données (avec un suffixe unique) et les suppriment à la fin : les données de la base ne changent pas.
+
+### Postman
+
 Avec Postman : importer `postman/Lab6-MySQL-API.postman_collection.json`, puis lancer **Run collection**, le serveur étant démarré. La collection peut être relancée plusieurs fois.
 
 ```bash
@@ -138,3 +159,7 @@ npx newman run postman/Lab6-MySQL-API.postman_collection.json
 **Collection Postman exécutée avec Newman** : 21 requêtes et 29 assertions, aucun échec.
 
 ![Tests Newman](docs/captures/04-tests-newman.png)
+
+**Tests automatisés** : `npm test` exécute les 18 tests, tous réussis.
+
+![Tests automatisés](docs/captures/05-tests-automatises.png)
